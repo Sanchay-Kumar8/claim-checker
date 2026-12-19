@@ -1,0 +1,7 @@
+{
+  "reference": "Digital products are non-refundable.",
+  "answer": "Digital products are eligible for refunds.",
+  "expected": [
+    "CONTRADICTED"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "reference": "Customers receive a one-year warranty against manufacturing defects.",
+  "answer": "The company provides international travel insurance.",
+  "expected": [
+    "UNSUPPORTED"
+  ]
+}

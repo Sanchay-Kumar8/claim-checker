@@ -1,0 +1,7 @@
+{
+  "reference": "Standard delivery takes between three and five business days.",
+  "answer": "All orders include complimentary gift wrapping.",
+  "expected": [
+    "UNSUPPORTED"
+  ]
+}

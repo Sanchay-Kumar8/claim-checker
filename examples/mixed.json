@@ -1,0 +1,9 @@
+{
+  "reference": "Customers can return unused products within 30 days. A receipt is required.",
+  "answer": "Unused products can be returned within 30 days. You must provide a receipt. Return shipping is free.",
+  "expected": [
+    "SUPPORTED",
+    "SUPPORTED",
+    "UNSUPPORTED"
+  ]
+}

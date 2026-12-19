@@ -1,0 +1,8 @@
+{
+  "reference": "Customers may cancel their subscription at any time. Access continues until the end of the current billing period.",
+  "answer": "You can cancel your subscription whenever you want. You will retain access until your current billing period ends.",
+  "expected": [
+    "SUPPORTED",
+    "SUPPORTED"
+  ]
+}
