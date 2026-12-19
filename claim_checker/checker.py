@@ -1,16 +1,36 @@
+import re
+
 from .inference import Scores, score_pairs
 from .splitter import split_text
 
 THRESHOLD = 0.8
 
 
-def decide(evidence: list[str], scores: list[Scores]) -> dict:
+STOP_WORDS = set("""
+    a an the and or of for to on at by from in with within until after before
+    am are is was were be been being do does did can could may must will would
+    should have has had you your we our they their it its no not never
+""".split())
+
+
+def content_words(text: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]+", text.casefold())) - STOP_WORDS
+
+
+def decide(claim: str, evidence: list[str], scores: list[Scores]) -> dict:
     if len(scores) != len(evidence):
         raise ValueError("Expected one prediction per evidence sentence")
     support = max(range(len(scores)), key=lambda i: scores[i].entailment)
-    conflict = max(range(len(scores)), key=lambda i: scores[i].contradiction)
+    # An unrelated premise can score near 1.0 for contradiction. Require
+    # overlap before ranking negatives, while allowing paraphrased support.
+    words = content_words(claim)
+    candidates = [
+        i for i, sentence in enumerate(evidence)
+        if words and 2 * len(words & content_words(sentence)) >= len(words)
+    ]
+    conflict = max(candidates, key=lambda i: scores[i].contradiction, default=None)
     yes = scores[support].entailment
-    no = scores[conflict].contradiction
+    no = scores[conflict].contradiction if conflict is not None else 0.0
     if min(yes, no) >= THRESHOLD:
         return dict(verdict="UNSUPPORTED", evidence=None, model_score=None,
                     warning="Conflicting evidence",
@@ -30,7 +50,7 @@ def check_answer(reference: str, answer: str, *, scorer=score_pairs) -> dict:
         raise ValueError("Reference and answer must both contain text.")
     rows = []
     for i, claim in enumerate(claims, 1):
-        decision = decide(evidence, scorer(evidence, claim))
+        decision = decide(claim, evidence, scorer(evidence, claim))
         rows.append({"id": i, "claim": claim, **decision})
     verdicts = [row["verdict"] for row in rows]
     summary = {v.lower(): verdicts.count(v) for v in

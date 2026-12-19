@@ -22,11 +22,33 @@ class CheckerTests(TestCase):
 
     def test_weak_and_conflicting_evidence(self):
         for predictions in [[YES, NO], [UNKNOWN, Scores(.79, .1, .11)]]:
-            row = check_answer("Allowed. Prohibited.", "Allowed.",
+            row = check_answer("Returns allowed. Returns prohibited.", "Returns allowed.",
                                scorer=lambda *_: predictions)["claims"][0]
             self.assertEqual(row["verdict"], "UNSUPPORTED")
             self.assertIsNone(row["evidence"])
             self.assertEqual("warning" in row, predictions == [YES, NO])
+
+    def test_unrelated_contradictions(self):
+        for name in ("mixed", "off_topic", "supported"):
+            case = json.loads((EXAMPLES / f"{name}.json").read_text(encoding="utf-8"))
+            # Stress the negative filter with strong contradictions on all
+            # unrelated pairs, even the sentence sharing the word "return".
+            predictions = {
+                "mixed": [[YES, NO], [NO, YES], [NO, NO]],
+                "off_topic": [[NO]],
+                "supported": [[YES, NO], [NO, YES]],
+            }
+            batches = iter(predictions[name])
+            report = check_answer(case["reference"], case["answer"],
+                                  scorer=lambda *_: next(batches))
+            self.assertEqual([r["verdict"] for r in report["claims"]], case["expected"])
+
+    def test_relevant_contradiction_can_rank_second(self):
+        result = check_answer("Pickup is free. Digital products are non-refundable.",
+                              "Digital products are eligible for refunds.",
+                              scorer=lambda *_: [Scores(.001, .998, .001), NO])
+        self.assertEqual(result["claims"][0]["verdict"], "CONTRADICTED")
+        self.assertEqual(result["claims"][0]["evidence"], "Digital products are non-refundable.")
 
     def test_evidence_and_summary(self):
         batches = iter([[UNKNOWN, YES], [NO, UNKNOWN], [UNKNOWN, UNKNOWN]])

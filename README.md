@@ -42,6 +42,8 @@ The policy says nothing about shipping fees. Calling the last claim false would 
 
 The splitter handles sentences, lists, semicolons and a few independent clauses. For each claim the model scores every policy sentence as a premise with the claim as the hypothesis. This costs one comparison per sentence per claim. Pairs over the model limit raise an error.
 
+Before ranking contradictions, the checker requires a sentence to share at least half of the distinct content words in the claim. It ignores numbers and common grammatical words for this overlap check. The model still sees the original text. This prevents a receipt requirement from contradicting a shipping claim. Paraphrased contradictions with little word overlap may be missed. Entailment has no overlap restriction.
+
 The strongest entailment or contradiction at or above 0.80 determines the verdict and evidence. If both qualify, the checker returns UNSUPPORTED with a conflict warning and both quotes. If neither qualifies, it returns UNSUPPORTED without a quote. The threshold is a heuristic. Scores are uncalibrated. The support rate counts supported claims divided by all claims.
 
 ## Check the work
@@ -54,10 +56,10 @@ The model test compares actual predictions with the five human-written fixtures 
 
 ```sh
 python -m unittest discover -s tests -k test_splitter
-python -m unittest discover -s tests -k test_cli -k test_empty -k test_weak -k test_evidence
+python -m unittest discover -s tests -k test_cli -k test_empty -k test_weak -k test_evidence -k test_unrelated -k test_relevant
 ```
 
-During development the six offline tests passed. Model downloads were unavailable, so the real model predictions remain unverified.
+The initial model run flagged unrelated policy sentences as contradictions in three examples. The offline regression tests simulate those predictions to check the relevance filter. Run the full suite to verify the actual model.
 
 ## Limitations and next change
 
