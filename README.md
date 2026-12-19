@@ -4,7 +4,25 @@ Check an AI answer against a short policy. Each claim gets a verdict and, when a
 
 ## Run
 
-From the repository root with [uv](https://docs.astral.sh/uv/) installed, run the mixed example.
+With Git and [uv](https://docs.astral.sh/uv/) installed, open a terminal and run
+
+```sh
+git clone https://github.com/Sanchay-Kumar8/claim-checker.git
+cd claim-checker
+uv run python -m claim_checker
+```
+
+Choose **1** to paste a reference, then an answer. Finish each input with
+`END` in uppercase on its own line. Blank lines are allowed. Choose **2**
+at the initial menu to try a built-in example instead.
+
+After a report, choose **1** to check another answer against the same reference
+(including an example's reference). Choose **Exit** or press Ctrl+C to quit.
+The terminal displays verdicts, evidence and the percentage of claims supported.
+
+### One-shot JSON output
+
+From the repository root, run the mixed example.
 
 ```sh
 uv run python -m claim_checker --example mixed

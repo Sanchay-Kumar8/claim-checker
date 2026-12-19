@@ -8,6 +8,7 @@ dependencies = [
     "transformers==4.57.6",
     "sentencepiece>=0.2",
     "protobuf>=5",
+    "rich>=15.0.0",
 ]
 
 [dependency-groups]
