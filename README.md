@@ -59,7 +59,7 @@ python -m unittest discover -s tests -k test_splitter
 python -m unittest discover -s tests -k test_cli -k test_empty -k test_weak -k test_evidence -k test_unrelated -k test_relevant
 ```
 
-The initial model run flagged unrelated policy sentences as contradictions in three examples. The offline regression tests simulate those predictions to check the relevance filter. Run the full suite to verify the actual model.
+The initial model run flagged unrelated policy sentences as contradictions in three examples. The offline regression tests simulate those predictions to check the relevance filter. After adding the filter, all nine tests passed on Windows with Python 3.11.9, including all five real-model example cases. These examples helped shape the filter, so the results do not measure accuracy on unseen policies.
 
 ## Limitations and next change
 
