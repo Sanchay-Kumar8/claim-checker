@@ -7,7 +7,7 @@ from io import StringIO
 
 from claim_checker import check_answer
 from claim_checker.__main__ import EXAMPLES, main
-from claim_checker.inference import Scores
+from claim_checker.inference import Scores, load_model
 
 YES = Scores(.9, .05, .05)
 NO = Scores(.05, .9, .05)
@@ -50,6 +50,7 @@ class CheckerTests(TestCase):
 
     @skipUnless(find_spec("torch") and find_spec("transformers"), "Install model dependencies with uv")
     def test_model_examples(self):
+        load_model()  # Report a shared initialization failure only once.
         paths = sorted(EXAMPLES.glob("*.json"))
         self.assertEqual(len(paths), 5)
         for path in paths:

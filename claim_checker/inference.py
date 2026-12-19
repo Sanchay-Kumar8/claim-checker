@@ -14,10 +14,14 @@ class Scores:
 
 @lru_cache(maxsize=1)
 def load_model():
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from transformers import AutoTokenizer
+    # Direct import preserves the original error if a dependency fails to load.
+    from transformers.models.deberta_v2.modeling_deberta_v2 import (
+        DebertaV2ForSequenceClassification,
+    )
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL, use_fast=False)
-    model = AutoModelForSequenceClassification.from_pretrained(MODEL).eval()
+    model = DebertaV2ForSequenceClassification.from_pretrained(MODEL).eval()
     labels = {name.lower(): i for i, name in model.config.id2label.items()}
     if set(labels) != {"entailment", "contradiction", "neutral"}:
         raise ValueError("Unexpected NLI model labels")
